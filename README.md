@@ -57,12 +57,15 @@ or, if you want to export the file into an .apk file
 cd android
 ./gradlew assembleRelease
 ```
+on java 17.
+ If you run newer versions, simply run ````
+JAVA_HOME=/usr/lib/jvm/java-17-openjdk`.
 
 The dependecies are:
 
-- `react-native-vision-camera` 5.1.1
-- `react-native-nitro-modules` 0.36.1
-- `react-native-nitro-image` 0.15.1
+- `react-native-vision-camera` <5.1.1
+- `react-native-nitro-modules` <0.36.1
+- `react-native-nitro-image` <0.15.1
 - `onnxruntime-react-native`
 
 

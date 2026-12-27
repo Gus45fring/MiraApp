@@ -12,7 +12,7 @@ export const CONFIG = {
   END_TO_END: true,
 
   // The class list, in the same order used during training (data.yaml `names`).
-  CLASS_NAMES: ['chiesa'],
+  CLASS_NAMES: ['chiesa', 'chiesa-piccola', 'palazzo-biscari'],
 
   // Minimum confidence to count as "recognized".
   CONFIDENCE_THRESHOLD: 0.5,
@@ -24,7 +24,9 @@ export const CONFIG = {
   // Map model class names to the links they should open. The class name must
   // exactly match an entry in CLASS_NAMES. Remove an entry to disable it.
   CLASS_LINKS: {
-	  chiesa: 'https://www.miraapp.it/chiesa-matrice',
+    chiesa: 'https://www.miraapp.it/chiesa-matrice',
+    'chiesa-piccola': 'https://www.miraapp.it/chiesa-sacro-cuore',
+    'palazzo-biscari': 'https://www.miraapp.it/palazzo-biscari',
     // another_class: 'https://example.com/another-page',
   } as Record<string, string>,
 
