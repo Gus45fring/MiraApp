@@ -81,6 +81,9 @@ type DebugStats = {
 
 const PREVIEW_FPS = 30;
 const DEFAULT_ANALYSIS_FPS: AnalysisFps = 3;
+const MIN_CONFIDENCE_THRESHOLD = 0.05;
+const MAX_CONFIDENCE_THRESHOLD = 0.95;
+const CONFIDENCE_THRESHOLD_STEP = 0.05;
 const TOP_INSET = StatusBar.currentHeight ?? 0;
 const PREVIEW_ASPECT_RATIO = 3 / 4;
 const PREVIEW_MARGIN = 12;
@@ -379,7 +382,14 @@ function InfoModal({ visible, onClose }: InfoModalProps) {
           onPress={onClose}
         />
         <View style={styles.infoPopup}>
-          <Text style={styles.infoPopupTitle}>Info</Text>
+          <View style={styles.infoPopupHeader}>
+            <Image
+              source={require('./src/assets/miraapp-logo.png')}
+              resizeMode="contain"
+              style={styles.infoPopupLogo}
+            />
+            <Text style={styles.infoPopupTitle}>Info</Text>
+          </View>
           <Text style={styles.infoPopupText}>{INFO_TEXT}</Text>
           <TouchableOpacity style={styles.infoCloseButton} onPress={onClose}>
             <Text style={styles.infoCloseButtonText}>Chiudi</Text>
@@ -410,6 +420,10 @@ function App() {
   const [lastAnalyzedAt, setLastAnalyzedAt] = useState<Date | null>(null);
   const [analysisTargetFps, setAnalysisTargetFps] =
     useState<AnalysisFps>(DEFAULT_ANALYSIS_FPS);
+  const [confidenceThreshold, setConfidenceThreshold] = useState<number>(
+    CONFIG.CONFIDENCE_THRESHOLD,
+  );
+  const [autoOpenLinks, setAutoOpenLinks] = useState(true);
   const [debugVisible, setDebugVisible] = useState(false);
   const [pipelineStage, setPipelineStage] = useState<PipelineStage>('idle');
   const [debugStats, setDebugStats] = useState<DebugStats>(INITIAL_STATS);
@@ -569,6 +583,7 @@ function App() {
         output.data as Float32Array,
         output.dims,
         letterbox,
+        confidenceThreshold,
       );
       const postprocessMs = elapsed(postprocessStartedAt);
       const totalMs = elapsed(totalStartedAt);
@@ -595,7 +610,7 @@ function App() {
         );
       });
 
-      if (linkCandidate) {
+      if (autoOpenLinks && linkCandidate) {
         const link = CONFIG.CLASS_LINKS[linkCandidate.className];
         const linkKey = `${linkCandidate.className}:${link}`;
 
@@ -648,7 +663,15 @@ function App() {
       inferenceInFlight.current = false;
       setIsAnalyzing(false);
     }
-  }, [appIsActive, isStreaming, modelState, screen, setStage]);
+  }, [
+    appIsActive,
+    autoOpenLinks,
+    confidenceThreshold,
+    isStreaming,
+    modelState,
+    screen,
+    setStage,
+  ]);
 
   useEffect(() => {
     if (
@@ -743,6 +766,11 @@ function App() {
             style={styles.menuHeroImage}
           />
           <View style={styles.menuHeroTitleBackdrop}>
+            <Image
+              source={require('./src/assets/miraapp-icon.png')}
+              resizeMode="contain"
+              style={styles.menuHeroLogo}
+            />
             <Text style={styles.menuHeroTitle}>MiraApp AI</Text>
           </View>
           <TouchableOpacity
@@ -859,6 +887,11 @@ function App() {
         <StatusBar barStyle="dark-content" backgroundColor="#fff" />
         {cameraBackControl}
         {infoControls}
+        <Image
+          source={require('./src/assets/miraapp-icon.png')}
+          resizeMode="contain"
+          style={styles.permissionLogo}
+        />
         <Text style={styles.title}>MiraApp AI</Text>
         <Text style={styles.message}>
           È necessario autorizzare l’accesso alla fotocamera per l’anteprima in
@@ -928,30 +961,31 @@ function App() {
           <View style={styles.reticleVertical} />
         </View>
 
-        {detections?.slice(0, 12).map((detection, index) => {
-          if (boxScale <= 0) return null;
-          const left = detection.box.x1 * boxScale + boxOffsetX;
-          const top = detection.box.y1 * boxScale + boxOffsetY;
-          const width = Math.max(
-            2,
-            (detection.box.x2 - detection.box.x1) * boxScale,
-          );
-          const height = Math.max(
-            2,
-            (detection.box.y2 - detection.box.y1) * boxScale,
-          );
+        {debugVisible &&
+          detections?.slice(0, 12).map((detection, index) => {
+            if (boxScale <= 0) return null;
+            const left = detection.box.x1 * boxScale + boxOffsetX;
+            const top = detection.box.y1 * boxScale + boxOffsetY;
+            const width = Math.max(
+              2,
+              (detection.box.x2 - detection.box.x1) * boxScale,
+            );
+            const height = Math.max(
+              2,
+              (detection.box.y2 - detection.box.y1) * boxScale,
+            );
 
-          return (
-            <View
-              pointerEvents="none"
-              key={`${capturePulse}-${index}-${detection.classId}`}
-              style={[styles.detectionBox, { left, top, width, height }]}>
-              <Text style={styles.detectionLabel}>
-                {detection.className} {Math.round(detection.score * 100)}%
-              </Text>
-            </View>
-          );
-        })}
+            return (
+              <View
+                pointerEvents="none"
+                key={`${capturePulse}-${index}-${detection.classId}`}
+                style={[styles.detectionBox, { left, top, width, height }]}>
+                <Text style={styles.detectionLabel}>
+                  {detection.className} {Math.round(detection.score * 100)}%
+                </Text>
+              </View>
+            );
+          })}
 
         {debugVisible && (
           <View pointerEvents="none" style={styles.topOverlay}>
@@ -1003,7 +1037,7 @@ function App() {
               <Text style={styles.debugText}>
                 fotogramma {debugStats.frameWidth || '—'}×
                 {debugStats.frameHeight || '—'} {debugStats.pixelFormat} · ingresso {CONFIG.INPUT_SIZE}×
-                {CONFIG.INPUT_SIZE} · rilevamenti {detections?.length ?? 0}
+                {CONFIG.INPUT_SIZE} · soglia {Math.round(confidenceThreshold * 100)}% · rilevamenti {detections?.length ?? 0}
               </Text>
             </View>
           </View>
@@ -1074,6 +1108,53 @@ function App() {
                 </TouchableOpacity>
               ))}
             </View>
+            <View style={styles.rateGroup}>
+              <TouchableOpacity
+                style={styles.rateButton}
+                onPress={() =>
+                  setConfidenceThreshold(value =>
+                    Math.max(
+                      MIN_CONFIDENCE_THRESHOLD,
+                      Math.round((value - CONFIDENCE_THRESHOLD_STEP) * 100) /
+                        100,
+                    ),
+                  )
+                }>
+                <Text style={styles.rateButtonText}>−</Text>
+              </TouchableOpacity>
+              <View style={styles.thresholdValue}>
+                <Text style={styles.thresholdValueText}>
+                  Soglia {Math.round(confidenceThreshold * 100)}%
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={styles.rateButton}
+                onPress={() =>
+                  setConfidenceThreshold(value =>
+                    Math.min(
+                      MAX_CONFIDENCE_THRESHOLD,
+                      Math.round((value + CONFIDENCE_THRESHOLD_STEP) * 100) /
+                        100,
+                    ),
+                  )
+                }>
+                <Text style={styles.rateButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+              style={[
+                styles.debugButton,
+                autoOpenLinks && styles.rateButtonSelected,
+              ]}
+              onPress={() => setAutoOpenLinks(value => !value)}>
+              <Text
+                style={[
+                  styles.buttonText,
+                  autoOpenLinks && styles.rateButtonTextSelected,
+                ]}>
+                {autoOpenLinks ? 'Apri link: ON' : 'Apri link: OFF'}
+              </Text>
+            </TouchableOpacity>
             <TouchableOpacity
               style={styles.resetDebugButton}
               onPress={resetDebugInfo}>
@@ -1121,15 +1202,22 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: TOP_INSET + 28,
     alignSelf: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.58)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: 'rgba(255, 255, 255, 0.62)',
     borderRadius: 16,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  menuHeroLogo: {
+    width: 32,
+    height: 32,
   },
   menuHeroTitle: {
     color: '#111',
     fontFamily: 'serif',
-    fontSize: 31,
+    fontSize: 25,
     fontWeight: '700',
     textShadowColor: 'rgba(255, 255, 255, 0.18)',
     textShadowOffset: { width: 0, height: 1 },
@@ -1544,11 +1632,20 @@ const styles = StyleSheet.create({
     padding: 20,
     elevation: 10,
   },
+  infoPopupHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 10,
+  },
+  infoPopupLogo: {
+    width: 36,
+    height: 36,
+  },
   infoPopupTitle: {
     color: '#173a35',
     fontSize: 20,
     fontWeight: '900',
-    marginBottom: 10,
   },
   infoPopupText: {
     color: '#2d3734',
@@ -1590,6 +1687,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
     overflow: 'hidden',
     borderRadius: 12,
+  },
+  permissionLogo: {
+    width: 76,
+    height: 76,
+    marginBottom: 12,
   },
   title: { fontSize: 24, fontWeight: '700', marginBottom: 12 },
   message: { textAlign: 'center', color: '#444', marginBottom: 20 },
@@ -1749,6 +1851,16 @@ const styles = StyleSheet.create({
   rateButtonSelected: { backgroundColor: '#fff' },
   rateButtonText: { color: '#bbb', fontSize: 12, fontWeight: '800' },
   rateButtonTextSelected: { color: '#111' },
+  thresholdValue: {
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  thresholdValueText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
   resetDebugButton: {
     backgroundColor: '#5b3a2f',
     paddingVertical: 10,

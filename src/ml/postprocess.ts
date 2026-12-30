@@ -35,6 +35,7 @@ function clamp(v: number, lo: number, hi: number) {
 function parseEndToEnd(
   output: Float32Array | number[],
   letterbox: Letterbox,
+  confidenceThreshold: number,
 ): Detection[] {
   const detections: Detection[] = [];
   const numRows = output.length / 6;
@@ -42,7 +43,7 @@ function parseEndToEnd(
   for (let i = 0; i < numRows; i++) {
     const base = i * 6;
     const score = output[base + 4];
-    if (score < CONFIG.CONFIDENCE_THRESHOLD) continue;
+    if (score < confidenceThreshold) continue;
 
     const classId = Math.round(output[base + 5]);
     const box = undoLetterbox(
@@ -72,6 +73,7 @@ function parseOneToMany(
   output: Float32Array | number[],
   dims: readonly number[],
   letterbox: Letterbox,
+  confidenceThreshold: number,
 ): Detection[] {
   const numChannels = dims[1];
   const numBoxes = dims[2];
@@ -90,7 +92,7 @@ function parseOneToMany(
         bestClass = c;
       }
     }
-    if (bestScore < CONFIG.CONFIDENCE_THRESHOLD) continue;
+    if (bestScore < confidenceThreshold) continue;
 
     const cx = output[0 * numBoxes + i];
     const cy = output[1 * numBoxes + i];
@@ -140,8 +142,9 @@ export function parseModelOutput(
   output: Float32Array | number[],
   dims: readonly number[],
   letterbox: Letterbox,
+  confidenceThreshold: number = CONFIG.CONFIDENCE_THRESHOLD,
 ): Detection[] {
   return CONFIG.END_TO_END
-    ? parseEndToEnd(output, letterbox)
-    : parseOneToMany(output, dims, letterbox);
+    ? parseEndToEnd(output, letterbox, confidenceThreshold)
+    : parseOneToMany(output, dims, letterbox, confidenceThreshold);
 }

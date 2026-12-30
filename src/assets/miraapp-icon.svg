@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2E6CA1"/>
+      <stop offset="65%" stop-color="#214F78"/>
+      <stop offset="100%" stop-color="#173857"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="32%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="22" ry="22" fill="url(#skyGrad)"/>
+  <rect x="2" y="2" width="96" height="96" rx="22" ry="22" fill="url(#glow)"/>
+  <g transform="translate(50 50.5) scale(0.79) translate(-50 -50.5)">
+
+  <!-- Cross & belfry crown -->
+  <g fill="none" stroke="#F2C066" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="50.0" y1="7.5" x2="50.0" y2="18.2"/>
+    <line x1="46.4" y1="10.8" x2="53.6" y2="10.8"/>
+  </g>
+
+  <!-- Main church architectural lines -->
+  <g fill="none" stroke="#F7F1E5" stroke-width="2.70" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Curved belfry crown & side pinnacles -->
+    <path d="M 34.5 22.0 Q 50.0 17.5 65.5 22.0"/>
+    <path d="M 35.6 21.6 L 37.0 17.0 L 38.4 20.9"/>
+    <path d="M 61.6 20.9 L 63.0 17.0 L 64.4 21.6"/>
+
+    <!-- Belfry top cornice & walls -->
+    <line x1="32.2" y1="22.2" x2="67.8" y2="22.2"/>
+    <line x1="34.5" y1="22.2" x2="34.5" y2="37.4"/>
+    <line x1="65.5" y1="22.2" x2="65.5" y2="37.4"/>
+
+    <!-- Stepped middle cornice -->
+    <line x1="30.0" y1="37.4" x2="70.0" y2="37.4"/>
+
+    <!-- Middle tower walls sweeping into Baroque volutes -->
+    <path d="M 32.8 37.4 L 32.8 48.2 C 32.8 55.8 27.0 60.8 18.8 61.0 L 14.0 61.0"/>
+    <path d="M 67.2 37.4 L 67.2 48.2 C 67.2 55.8 73.0 60.8 81.2 61.0 L 86.0 61.0"/>
+
+    <!-- Scroll finials on outer shoulders -->
+    <circle cx="19.6" cy="58.4" r="1.7"/>
+    <circle cx="80.4" cy="58.4" r="1.7"/>
+
+    <!-- Main horizontal cornice -->
+    <line x1="14.0" y1="61.0" x2="86.0" y2="61.0"/>
+
+    <!-- Lower facade outer walls & base -->
+    <line x1="16.8" y1="61.0" x2="16.8" y2="82.0"/>
+    <line x1="83.2" y1="61.0" x2="83.2" y2="82.0"/>
+    <line x1="13.5" y1="82.0" x2="86.5" y2="82.0"/>
+  </g>
+
+  <!-- Secondary architectural details (arches, clock, niche, doors, stairs) -->
+  <g fill="none" stroke="#F7F1E5" stroke-width="2.20" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Belfry 3 arches -->
+    <path d="M 45.8 37.4 L 45.8 29.8 A 4.2 4.2 0 0 1 54.2 29.8 L 54.2 37.4"/>
+    <path d="M 38.2 37.4 L 38.2 31.0 A 2.3 2.3 0 0 1 42.8 31.0 L 42.8 37.4"/>
+    <path d="M 57.2 37.4 L 57.2 31.0 A 2.3 2.3 0 0 1 61.8 31.0 L 61.8 37.4"/>
+
+    <!-- Clock face -->
+    <circle cx="50.0" cy="43.8" r="3.2"/>
+    <path d="M 50.0 43.8 L 50.0 42.1 M 50.0 43.8 L 51.4 44.6"/>
+
+    <!-- Statue niche -->
+    <path d="M 46.2 61.0 L 46.2 54.8 A 3.8 3.8 0 0 1 53.8 54.8 L 53.8 61.0"/>
+
+    <!-- Central main door + lintel -->
+    <line x1="43.5" y1="68.2" x2="56.5" y2="68.2"/>
+    <path d="M 45.0 82.0 L 45.0 71.0 L 55.0 71.0 L 55.0 82.0"/>
+
+    <!-- Side arched windows & doors -->
+    <path d="M 24.8 72.4 L 24.8 69.5 A 2.6 2.6 0 0 1 30.0 69.5 L 30.0 72.4 Z"/>
+    <path d="M 70.0 72.4 L 70.0 69.5 A 2.6 2.6 0 0 1 75.2 69.5 L 75.2 72.4 Z"/>
+    <path d="M 24.6 82.0 L 24.6 75.4 L 30.2 75.4 L 30.2 82.0"/>
+    <path d="M 69.8 82.0 L 69.8 75.4 L 75.4 75.4 L 75.4 82.0"/>
+
+    <!-- Sweeping front staircase lines -->
+    <line x1="14.5" y1="85.6" x2="85.5" y2="85.6"/>
+    <line x1="10.5" y1="89.2" x2="89.5" y2="89.2"/>
+    <line x1="6.5" y1="92.8" x2="93.5" y2="92.8"/>
+  </g>
+
+  <g id="ai-line" fill="none" stroke="#F2C066" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A -->
+    <path d="M 73.5 23.0 L 78.2 12.2 L 82.9 23.0"/>
+    <line x1="75.2" y1="19.5" x2="81.2" y2="19.5"/>
+    <!-- I -->
+    <line x1="87.8" y1="12.2" x2="87.8" y2="23.0"/>
+  </g>
+
+  </g>
+</svg>

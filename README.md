@@ -58,8 +58,7 @@ cd android
 ./gradlew assembleRelease
 ```
 on java 17.
- If you run newer versions, simply run ````
-JAVA_HOME=/usr/lib/jvm/java-17-openjdk`.
+ If you run newer versions, simply run `JAVA_HOME=/usr/lib/jvm/java-17-openjdk`, or wherever your openjdk 17 binary is at.
 
 The dependecies are:
 
